@@ -1,0 +1,5 @@
+# Replace these examples with exact Hardcover usernames, without @.
+# Each member needs a visible list named Owned. Quote usernames to keep them as text.
+members:
+  - username: "reader_one"
+  - username: "reader_two"

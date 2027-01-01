@@ -1,0 +1,85 @@
+:root {
+  --red:#E92A35;
+  --green:#2D9C5C;
+  --blue:#0083C6;
+}
+* {box-sizing:border-box}
+body {margin:0;background:#c9c8bd;color:#172331;font:15px/1.5 Tahoma,Arial,sans-serif}
+header,nav,form,.copy {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header {border-bottom:5px solid var(--blue);padding:18px 5%;background:#092f70;color:white;justify-content:space-between}
+header a {color:inherit;text-decoration:none}
+nav a {font-size:17px;font-weight:600;padding:10px 18px;border-radius:0}
+nav a:hover {background:#006ca5}
+nav a[aria-current=true] {background:white;color:#075582}
+.brand,h1,h2,.mark {font-family:Arial,sans-serif}
+.brand {font-size:24px;display:flex;align-items:center;gap:12px}
+.brand img {width:44px;height:44px;border-radius:0}
+main {width:min(1120px,90%);margin:26px auto}
+h1 {font-size:clamp(36px,5vw,56px);font-weight:bold;margin:0 0 20px}
+h2 {font-size:21px;line-height:1.2;margin:0}
+button,.button,input,select {font:inherit;border-radius:0;border:1px solid #b7ccdc;padding:10px 14px}
+button,.button {background:#deddd4;color:#162337;border:2px outset #eee;cursor:pointer;text-decoration:none}
+button:hover,.button:hover {background:#f5f4eb}
+.cover {background:#e3eef6;aspect-ratio:2/3;overflow:hidden;font:12px Georgia}
+img {width:100%;height:100%;object-fit:contain}
+.login {text-align:center;margin-top:20vh}
+.login p {margin-bottom:32px}
+.mark {display:block;width:104px;height:104px;margin:0 auto 20px;border-radius:0}
+.login h1 {margin-bottom:2px}
+
+[role=alert] {color:#b9192a;border-left:4px solid var(--red);padding-left:12px}
+.login .button {box-shadow:0 4px var(--blue)}
+/* Desktop surfaces and controls */
+:root {
+  --desk:#d7d6cb;
+  --navy:#092f70;
+  --bar:linear-gradient(90deg,#092f70,#005998);
+  --raised:inset 1px 1px white,inset -1px -1px #73746f,1px 1px #353735;
+  --recessed:inset 1px 1px #656762,inset -1px -1px white;
+}
+body {background-image:repeating-linear-gradient(0deg,#00000004 0 1px,transparent 1px 3px)}
+header {padding:12px 5%;border-bottom:4px solid var(--blue);background:var(--bar)}
+.brand {font-size:23px;font-weight:900;letter-spacing:-.6px;line-height:1.1}
+.brand img {width:54px;height:54px;border:1px solid #eee}
+button,.button {
+  border:1px solid #555;background:var(--desk);color:#152136;
+  box-shadow:var(--raised);font:bold 14px Tahoma,Arial,sans-serif;padding:9px 14px
+}
+button:hover,.button:hover {background:#f4f3eb;color:#082f70}
+.login {border:1px solid #555b60;box-shadow:var(--raised)}
+.login {width:min(520px,92%);margin:8vh auto;background:var(--desk);padding-bottom:32px}
+.login .mark {margin:20px auto 10px;width:88px;height:88px}
+.login h1 {font-size:clamp(25px,5vw,34px);color:var(--navy);margin:0}
+.login .button {display:block;width:86%;margin:14px auto 0;padding:17px 8px;font-size:clamp(16px,4vw,20px);box-shadow:var(--raised)}
+.login .button:active {box-shadow:var(--recessed)}
+
+/* Masthead */
+header {
+  padding-block:18px;
+  background:radial-gradient(#ffffff20 1px,transparent 1.5px) 0 0 / 6px 6px,var(--bar);
+  border-bottom:5px solid var(--blue);
+}
+.brand {gap:17px;position:relative;isolation:isolate;padding:4px 8px}
+header .brand::before {
+  content:"";position:absolute;z-index:-1;inset:8px -5px 6px 24px;
+  background:linear-gradient(105deg,#003270 5%,#006bb0 80%,#0083c6);
+  transform:skew(-12deg);border-block:2px solid #62c1f3;
+  box-shadow:4px 4px #001b43;
+}
+.brand img {
+  width:74px;height:74px;padding:3px;
+  border:2px outset #fff;box-shadow:1px 1px #000;
+}
+.brand>span {
+  font:italic 1000 clamp(20px,2.3vw,30px)/1 Impact,'Arial Black',Arial,sans-serif;
+  letter-spacing:.3px;text-shadow:2px 2px #101928,3px 3px #101928;
+  -webkit-text-stroke:1px #101928;
+  transform:rotate(-2deg);
+}
+.brand img {background:#c0c0c0;flex:none}
+.brand {overflow-wrap:anywhere;max-width:100%}
+.login {padding:34px 24px;background:#fff8e7}
+.login h1 {color:var(--navy);font: bold clamp(28px,6vw,42px) Georgia,serif;overflow-wrap:anywhere}
+.login p {margin:18px auto;max-width:34ch}
+.login .button {background:var(--navy);color:white}
+.login .button:hover {background:#005998}

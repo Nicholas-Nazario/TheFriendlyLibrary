@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>Books</title>
+  <path fill="#808080" d="M3 28h29v2H3z"/>
+  <path d="M1 7h8V3h9v26H1z"/>
+  <!-- Red and blue cloth bindings -->
+  <path fill="#800000" d="M2 8h7v20H2z"/>
+  <path fill="#f00" d="M2 8h5v19H2z"/>
+  <path fill="#f99" d="M2 8h6v1H3v17H2z"/>
+  <path fill="#000080" d="M10 4h7v24h-7z"/>
+  <path fill="#00f" d="M10 4h5v23h-5z"/>
+  <path fill="#0ff" d="M10 4h6v1h-5v21h-1z"/>
+  <path fill="#fff" d="M3 10h4v1H3zM11 6h4v1h-4zM4 15h2v4H4zM12 11h2v7h-2z"/>
+  <path fill="#ff0" d="M2 12h6v2H2zM2 23h6v2H2zM10 8h6v2h-6zM10 23h6v2h-6z"/>
+  <!-- Stepped edge of the leaning volume -->
+  <path d="M17 9h3V8h3V7h3v3h1v3h1v3h1v3h1v3h1v5h-3v1h-3v1h-3v-3h-1v-3h-1v-3h-1v-3h-1v-3h-1z"/>
+  <path fill="#008080" d="M18 10h3V9h3V8h1v3h1v3h1v3h1v3h1v3h1v3h-3v1h-3v1h-1v-3h-1v-3h-1v-3h-1v-3h-1v-3h-1z"/>
+  <path fill="#0ff" d="M18 10h3V9h2v1h-2v1h-2v2h-1zM19 13h1v3h-1zM20 16h1v3h-1zM21 19h1v3h-1zM22 22h1v3h-1zM23 25h1v2h-1z"/>
+  <path fill="#ff0" d="M19 13h3v-1h3v2h-3v1h-3zM22 23h3v-1h3v2h-3v1h-3z"/>
+  <path fill="#fff" d="M22 16h2v3h-2zM23 19h2v2h-2z"/>
+</svg>
