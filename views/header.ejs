@@ -1,10 +1,30 @@
+<script defer src="/loan-clock.js"></script>
 <header>
   <a class="brand" href="/"><img src="/books.svg" alt=""><span><%= libraryName %></span></a>
   <nav>
     <a href="/?view=catalog" aria-current="<%= tab==='catalog' %>">Catalog</a>
     <a href="/members" aria-current="<%= tab==='members' %>">Members</a>
+    <a href="/?view=loans" aria-current="<%= tab==='loans' %>">My loans</a>
   </nav>
   <form action="/logout" method="post">
     <button>Sign out @<%= names[me] %></button>
+    <button type="button" id="mail-open" aria-haspopup="dialog" aria-label="Inbox" title="Inbox">
+      <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true">
+        <path fill="#ffcf49" stroke="#132353" d="M1 1h24v16H1z"/>
+        <path fill="#fff2ac" stroke="#132353" d="M1 1l12 10L25 1z"/>
+        <path stroke="#132353" d="M1 17l9-8m6 0 9 8"/>
+      </svg><strong hidden></strong>
+    </button>
   </form>
 </header>
+
+  <dialog id="mail" aria-labelledby="mail-title">
+  <form method="dialog"><b id="mail-title">Inbox</b><button aria-label="Close inbox">×</button></form>
+  <div class="mail-body">
+    <h2></h2>
+    <small>Messages are kept for <%= inboxDays %> <%= inboxDays === 1 ? "day" : "days" %></small>
+    <p role="status"></p>
+    <div id="letters"></div>
+  </div>
+  </dialog>
+  <script defer src="/mail.js"></script>

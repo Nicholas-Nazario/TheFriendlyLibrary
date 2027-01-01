@@ -9,11 +9,12 @@ After editing, run `npm run check` and restart the app. Environment variables su
 | Setting | Default | How to change it |
 | --- | --- | --- |
 | `LIBRARY_NAME` | The Friendly Library | Put a name with spaces in quotes, such as `"Sunday Book Club"`. |
-| `LIBRARY_TIME_ZONE` | `UTC` | Use an IANA time zone such as `America/New_York` for catalog timestamps. |
+| `LIBRARY_TIME_ZONE` | `UTC` | Use an IANA time zone such as `America/New_York` for catalog and loan timestamps. Inbox timestamps use the browser’s local time. |
 | `CATALOG_REFRESH_MINUTES` | `15` | Set a whole number from 1 to 1440. Shorter intervals make more Hardcover requests. |
+| `INBOX_RETENTION_DAYS` | `90` | Set a whole number from 1 to 3650. Shortening this removes older messages on startup. Loan history stays in the ledger. |
 | `APP_ORIGIN` | `http://localhost:3000` in the template | Set the exact browser-facing origin with no trailing slash. Register the matching OAuth redirect URI. |
 | `PORT` | `3000` | Set the listening port from 1 to 65535. With a reverse proxy, this may differ from the public port. |
-| `DB_PATH` | `library.sqlite` | Use a persistent, writable location. Create the parent directory first. A new path starts a new database unless you move the database. |
+| `DB_PATH` | `library.sqlite` | Use a persistent, writable location. Create the parent directory first. A new path starts a new ledger unless you move the database. |
 
 For example, a book club that meets monthly might use
 
@@ -21,6 +22,7 @@ For example, a book club that meets monthly might use
 LIBRARY_NAME="Sunday Book Club"
 LIBRARY_TIME_ZONE=Europe/London
 CATALOG_REFRESH_MINUTES=30
+INBOX_RETENTION_DAYS=180
 ```
 
 ## Credentials

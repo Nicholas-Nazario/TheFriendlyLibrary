@@ -1,6 +1,6 @@
 # Adding and removing members
 
-The library owner controls access through `members.yaml`. Each entry represents one Hardcover account. Everyone on the list can see the shared catalog.
+The library owner controls access through `members.yaml`. Each entry represents one Hardcover account. Everyone on the list can see the shared catalog, and borrowing history.
 
 ## Add a friend
 
@@ -26,8 +26,8 @@ Members add or remove books on their Hardcover Owned lists. The app refreshes at
 
 ## Rename or remove a member
 
-If a member changes their Hardcover username, replace the old username in the roster.
+If a member changes their Hardcover username, replace the old username in the roster. The app identifies loans by Hardcover account ID.
 
-Delete their entry, leave at least one member, run `npm run check`, and restart. The removed account loses access.
+Before removing someone, finish or cancel their active loans. Then delete their entry, leave at least one member, run `npm run check`, and restart. The removed account loses access. Past loans remain in the ledger and show **Former member** for that account.
 
 [Example roster](../members.example.yaml) · [First-time setup](setup.md) · [Using the library](features.md)

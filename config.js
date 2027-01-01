@@ -16,6 +16,7 @@ function integerSetting(name, fallback, maximum) {
 
 const port = integerSetting('PORT', 3000, 65535)
 const refreshMinutes = integerSetting('CATALOG_REFRESH_MINUTES', 15, 1440)
+const inboxDays = integerSetting('INBOX_RETENTION_DAYS', 90, 3650)
 const dbPath = process.env.DB_PATH || 'library.sqlite'
 
-module.exports = {APP_ORIGIN, libraryName, timeZone, port, refreshMinutes, dbPath}
+module.exports = {APP_ORIGIN, libraryName, timeZone, port, refreshMinutes, inboxDays, dbPath}
