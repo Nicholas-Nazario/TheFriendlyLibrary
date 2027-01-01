@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= libraryName %></title><link rel="icon" type="image/svg+xml" href="/books.svg"><link rel="stylesheet" href="/style.css">
+<main class="login">
+  <img class="mark" src="/books.svg" alt="">
+  <h1><%= libraryName %></h1>
+  <p>Sign in to your private library.</p>
+  <% if(ready){ %>
+    <a class="button" href="/login">Sign in with Hardcover</a>
+    <p>Access is limited to invited members.</p>
+  <% }else{ %>
+    <p role="status">The member list is unavailable. Check back shortly.</p>
+    <a class="button" href="/">Retry</a>
+  <% } %>
+</main></html>
