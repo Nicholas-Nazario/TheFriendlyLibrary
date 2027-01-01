@@ -4,35 +4,47 @@ A self-hosted book-sharing app for friends who use [Hardcover](https://hardcover
 
 If two friends own the same book, it appears once with two owners. You can request either copy independently. Arrange pickup or shipping directly with the owner.
 
-## Start here
+## Try it on your computer
 
-- [First-time setup](docs/setup.md) walks you through getting a Hardcover token, registering sign-in, and checking your first catalog.
-- [Adding and removing members](docs/members.md) explains who can join, how to share an Owned list, and how to check changes before restarting.
-- [Using the library](docs/features.md) covers finding books, requesting a copy, managing loans, and reading notifications.
-- [Configuration](docs/configuration.md) lists every setting, its default, and when to change it.
-
-After cloning the repository, install [Node.js 24](https://nodejs.org/) and run these commands in the project directory.
+Install [Node.js 24](https://nodejs.org/en/download) and [Git](https://git-scm.com/downloads). Sign in to [Hardcover](https://hardcover.app/) and create a list named **Owned** with a book you recognize.
 
 ```sh
+git clone https://github.com/Nicholas-Nazario/TheFriendlyLibrary.git
+cd TheFriendlyLibrary
 npm ci
-npm run setup
+npm run wizard
 ```
 
-Edit the generated `.env` and `members.yaml` using the [setup guide](docs/setup.md). Run `npm run check` to verify the catalog, then `npm start` and sign in at [localhost:3000](http://localhost:3000/).
+Keep [Hardcover API settings](https://hardcover.app/account/api) open for the personal token and Developer Apps. Follow the [setup guide](docs/setup.md#4-register-sign-in) for the registration fields. The wizard creates private files for one member. Prefer editing files yourself? Use [manual setup](docs/setup.md) instead of the wizard.
+
+```sh
+npm run check
+npm start
+```
+
+Open [your library](http://localhost:3000), sign in and find your book in Catalog. The check verifies access to the lists. Signing in verifies OAuth. If anything fails, see [troubleshooting](docs/setup.md#if-something-goes-wrong).
 
 ## Hosting
 
-Set `APP_ORIGIN` to your public HTTPS origin without a trailing slash. Register the same origin plus `/auth/hardcover/callback` with Hardcover. Run one process behind an HTTPS reverse proxy forwarding to `PORT` (default 3000). Set `DB_PATH` to a file in a persistent, writable directory. Back up the loan database regularly. The separate encrypted session database uses the same path with `.sessions.sqlite` appended.
+Choose one host to give friends a shared HTTPS address. Run one instance with a persistent disk for loans and sessions. Check hosting costs before provisioning.
 
-For Docker, build the image and mount your private roster and data directory at runtime.
+| Guide | Best fit |
+| --- | --- |
+| [Fly.io](docs/deployment/fly.md) | Command line, included fly.toml and deployment helper |
+| [Render](docs/deployment/render.md) | Dashboard setup with a paid persistent disk |
+| [Docker](docs/deployment/docker.md) | Your own server with an HTTPS reverse proxy |
 
-```sh
-mkdir -p data
-docker build -t friendly-library .
-docker run --env-file .env -e DB_PATH=/data/library.sqlite -p 127.0.0.1:3000:3000 \
-  -v "$PWD/members.yaml:/app/members.yaml:ro" -v "$PWD/data:/data" friendly-library
-```
+## Share and maintain
 
-The Docker example assumes an HTTPS public origin. For local HTTP development use `npm start`.
+1. [Add friends](docs/members.md) using their usernames. Each friend signs in through Hardcover and keeps an accessible Owned list. Only the administrator needs developer credentials.
+2. [Request and return books](docs/features.md), read reviews and manage notifications.
+3. [Customize settings](docs/configuration.md), [back up and restore loans](docs/deployment/backups.md) and [upgrade the app](docs/deployment/updates.md).
 
-Run `npm test` to check the loan and inbox logic. The [MIT license](LICENSE) covers this project.
+## Screenshots
+
+<!-- ![Explore shelves](docs/screenshots/explore.png) -->
+<!-- ![Library cards](docs/screenshots/members.png) -->
+<!-- ![Borrowed books and loan status](docs/screenshots/loans.png) -->
+[Screen walkthrough](docs/features.md) · [Screenshot checklist](docs/screenshots/README.md)
+
+Run `npm test` for the offline test suite. The [MIT license](LICENSE) covers this project.

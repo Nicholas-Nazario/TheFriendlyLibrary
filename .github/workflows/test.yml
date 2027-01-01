@@ -1,0 +1,17 @@
+name: Clean install and startup
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: docker build -t friendly-library .
+      - run: docker run --rm friendly-library sh -c 'test -f views/login.ejs && test -f public/books.svg && test -f public/style.css && test ! -e members.yaml && test ! -e .env'

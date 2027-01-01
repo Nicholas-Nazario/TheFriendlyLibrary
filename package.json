@@ -10,7 +10,10 @@
     "setup": "node setup.js",
     "check": "node --env-file-if-exists=.env check.js",
     "start": "node --env-file-if-exists=.env app.js",
-    "test": "node --test"
+    "test": "node --test",
+    "wizard": "node wizard.js",
+    "deploy:fly": "node --env-file-if-exists=.env deploy-fly.js",
+    "backup": "node --env-file-if-exists=.env backup.js"
   },
   "name": "the-friendly-library",
   "private": true,

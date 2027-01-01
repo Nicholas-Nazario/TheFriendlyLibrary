@@ -5,9 +5,9 @@ const YAML = require('yaml')
 function loadRoster() {
   let config
   try {
-    config = YAML.parse(readFileSync(join(__dirname, 'members.yaml'), 'utf8'))
+    config = YAML.parse(readFileSync(process.env.MEMBERS_PATH || join(__dirname, 'members.yaml'), 'utf8'))
   } catch (error) {
-    if (error.code === 'ENOENT') throw Error('Run npm run setup and add your Hardcover usernames to members.yaml')
+    if (error.code === 'ENOENT') throw Error('Roster missing. Run npm run setup locally or check the mounted members.yaml and MEMBERS_PATH on your host.')
     throw error
   }
   if (!Array.isArray(config?.members) || !config.members.length) throw Error('members.yaml must contain a non-empty members list')
@@ -107,17 +107,29 @@ async function ownedBooks(user) {
   return rows
 }
 
-async function catalog() {
+async function catalog(report) {
   const {users} = await graphql(`{users(where:{username:{_in:${JSON.stringify(roster)}}}){
     id username image{url} lists(where:{name:{_eq:"Owned"}}){
       ${pageFields(0)}
     }
   }}`,process.env.HARDCOVER_API_TOKEN)
-  const missing = roster.filter(name => !users.some(user => user.username === name))
-  if (missing.length) throw Error('Check these Hardcover usernames in members.yaml: '+missing.join(', '))
   const books = new Map()
-  for (const user of users) {
-    for (const {book} of await ownedBooks(user)) {
+  const failures = []
+  for (const name of roster) {
+    const user = users.find(u => u.username === name)
+    if (!user) {
+      failures.push(name + ': check the exact Hardcover username and profile visibility.')
+      continue
+    }
+    let rows
+    try {
+      rows = await ownedBooks(user)
+    } catch (error) {
+      failures.push(name + ': ' + error.message + '. Check the Owned list name and visibility to the token holder.')
+      continue
+    }
+    report?.(name, rows.length)
+    for (const {book} of rows) {
       if (!books.has(book.id)) books.set(book.id,{
         id:book.id,title:book.title,cover:book.image?.url,
         pages:book.pages, ...metadata(book),
@@ -126,6 +138,7 @@ async function catalog() {
       books.get(book.id).owners.push(user.id)
     }
   }
+  if (failures.length) throw Error(failures.join('\n'))
   try {
     const {user_books} = await graphql(`{user_books(where:{
       book_id:{_in:[${[...books.keys()]}]},user_id:{_in:[${users.map(u=>u.id)}]}

@@ -15,7 +15,7 @@ members:
 ```
 
 4. Save the file and run `npm run check` with the library’s environment. You can do this while the old roster is still serving the site. Confirm the member count. If the check fails, correct the file before restarting.
-5. Restart the app. For a local server, press Ctrl+C in its terminal and run `npm start`. For a hosted app, restart the service with the updated roster mounted or deployed.
+5. Restart the app. For a local server, press Ctrl+C in its terminal and run `npm start`. For a hosted app, follow the roster update steps for [Fly.io](deployment/fly.md#update-members), [Render](deployment/render.md#update-members) or [Docker](deployment/docker.md).
 6. Send your friend the library URL. They choose **Sign in with Hardcover** and approve access. A URL on `localhost` only works on your own computer. See [hosting](../README.md#hosting) for a shared address.
 
 Check **Members** for the new account and its book count. Two people can own the same title, so the catalog count may grow by fewer books than the new member’s count.

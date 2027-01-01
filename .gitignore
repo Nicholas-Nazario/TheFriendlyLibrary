@@ -3,3 +3,7 @@
 node_modules/
 *.sqlite*
 members.yaml
+.env.*
+!.env.example
+data/
+backups/
