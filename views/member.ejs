@@ -1,5 +1,5 @@
 <% if(names[id]){ %>
-  <a class="member" href="/?view=catalog&amp;owner=<%= id %>"><% if(avatars[id]){ %><img loading="lazy" src="<%= avatars[id] %>" alt=""><% } %>@<%= names[id] %></a>
+  <a class="member" href="/members/<%= id %>"><% if(avatars[id]){ %><img loading="lazy" src="<%= avatars[id] %>" alt=""><% } %>@<%= names[id] %></a>
 <% }else{ %>
   <span>Former member</span>
 <% } %>

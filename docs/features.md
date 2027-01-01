@@ -4,8 +4,10 @@ Suppose you want to read a book that two friends own. You can compare their copi
 
 ## Find a book
 
+- **Explore** starts with books from your Hardcover Want to Read list that appear in the shared catalog. Other shelves highlight available books by familiar authors, genres, ratings, or length. Open **More shelves** to browse further.
 - **Catalog** searches titles and authors. Use **Filters** to narrow the results by owner, genre, author, book type, or page count. Sort by title, author surname, or length. This is the quickest way to find a short book you can borrow from someone nearby.
-- **Members** shows each person’s collection size. Choose **Browse books** on a member’s card to see just their collection.
+- **Members** shows each person’s collection size. Choose **Browse books** on a member’s card to see just their collection, or **View reviews** to read their recommendations.
+- **Reviews** brings together visible Hardcover reviews from members, including books outside the catalog. Open a review’s book to see its library page or Hardcover listing. Select hidden spoiler text to reveal it.
 
 ## Choose a copy
 

@@ -1,0 +1,32 @@
+<div class="review-metadata">
+<% if(typeof showTitle !== 'undefined' && showTitle){
+  const {book,book_id}=reader
+  const href=catalogIds.has(book_id) ? '/books/'+book_id : 'https://hardcover.app/books/'+encodeURIComponent(book.slug)
+%>
+  <div class="review-book">
+    <a href="<%= href %>"><img loading="lazy" src="<%= book.image?.url || '/books.svg' %>" alt="<%= book.title %>"></a>
+    <div>
+      <h3><a href="<%= href %>"><%= book.title %></a></h3>
+      <% if(book.authors.length){ %><span>by <%= book.authors.join(', ') %></span><% } %>
+    </div>
+  </div>
+<% } %>
+<% if(typeof showReviewer !== 'undefined' && showReviewer){ %><div class="profile-review-author">Reviewed by <%- include('member',{id:reader.user_id}) %></div><% } %>
+<% if(reader.last_read_date){
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(reader.last_read_date)
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC']
+  const month = dateMatch && months[Number(dateMatch[2])-1]
+%>
+  <div class="review-date"><span class="review-date-icon" aria-hidden="true"><span class="review-calendar"></span></span><span><span class="review-date-label">DATE READ</span><time datetime="<%= reader.last_read_date %>"><%= month ? `${month} ${dateMatch[3]}, ${dateMatch[1]}` : reader.last_read_date %></time></span></div>
+<% } %>
+<% if(reader.rating != null){ %>
+  <div class="rating" role="img" aria-label="<%= reader.rating %> out of 5 stars">
+    <span class="stars" aria-hidden="true" style="--fill:<%= Number(reader.rating)*20 %>%">★★★★★</span>
+    <strong><%= reader.rating %>/5</strong>
+  </div>
+<% } %>
+</div>
+<% const review=reader.review?.trim() %>
+<% if(review){ %>
+  <div class="review"><%- formatReview(review) %></div>
+<% } %>

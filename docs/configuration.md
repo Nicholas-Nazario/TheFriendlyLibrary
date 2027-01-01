@@ -35,4 +35,4 @@ The [setup guide](setup.md) explains how to obtain each value. Keep the three Ha
 | `HARDCOVER_CLIENT_ID` and `HARDCOVER_CLIENT_SECRET` | When replacing the OAuth app or rotating its credentials. |
 | `SESSION_SECRET` | Keep the generated value stable. To rotate it, stop the app, replace the secret, and move the old `.sessions.sqlite` file aside before restarting. Members will sign in again. |
 
-For membership changes, follow [the roster guide](members.md).
+For membership changes, follow [the roster guide](members.md). For storage and deployment, see [hosting](../README.md#hosting).

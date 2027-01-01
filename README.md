@@ -20,4 +20,19 @@ npm run setup
 
 Edit the generated `.env` and `members.yaml` using the [setup guide](docs/setup.md). Run `npm run check` to verify the catalog, then `npm start` and sign in at [localhost:3000](http://localhost:3000/).
 
-Run `npm test` to check the loan and inbox logic.
+## Hosting
+
+Set `APP_ORIGIN` to your public HTTPS origin without a trailing slash. Register the same origin plus `/auth/hardcover/callback` with Hardcover. Run one process behind an HTTPS reverse proxy forwarding to `PORT` (default 3000). Set `DB_PATH` to a file in a persistent, writable directory. Back up the loan database regularly. The separate encrypted session database uses the same path with `.sessions.sqlite` appended.
+
+For Docker, build the image and mount your private roster and data directory at runtime.
+
+```sh
+mkdir -p data
+docker build -t friendly-library .
+docker run --env-file .env -e DB_PATH=/data/library.sqlite -p 127.0.0.1:3000:3000 \
+  -v "$PWD/members.yaml:/app/members.yaml:ro" -v "$PWD/data:/data" friendly-library
+```
+
+The Docker example assumes an HTTPS public origin. For local HTTP development use `npm start`.
+
+Run `npm test` to check the loan and inbox logic. The [MIT license](LICENSE) covers this project.
