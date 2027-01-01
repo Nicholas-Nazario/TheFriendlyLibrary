@@ -4,12 +4,12 @@
 <main class="login">
   <img class="mark" src="/books.svg" alt="">
   <h1><%= libraryName %></h1>
-  <p>Sign in to your private library.</p>
+  <p>Browse the books your friends own.</p>
   <% if(ready){ %>
     <a class="button" href="/login">Sign in with Hardcover</a>
     <p>Access is limited to invited members.</p>
   <% }else{ %>
-    <p role="status">The member list is unavailable. Check back shortly.</p>
+    <p role="status">The catalog is unavailable. Check back shortly.</p>
     <a class="button" href="/">Retry</a>
   <% } %>
 </main></html>

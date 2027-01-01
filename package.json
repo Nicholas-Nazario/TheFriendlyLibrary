@@ -8,6 +8,7 @@
   },
   "scripts": {
     "setup": "node setup.js",
+    "check": "node --env-file-if-exists=.env check.js",
     "start": "node --env-file-if-exists=.env app.js",
     "test": "node --test"
   },

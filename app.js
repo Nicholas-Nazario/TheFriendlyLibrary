@@ -1,19 +1,22 @@
 const express = require('express')
 const session = require('express-session')
 const crypto = require('node:crypto')
-const {members,graphql} = require('./catalog')
-const {APP_ORIGIN, libraryName, port, dbPath} = require('./config')
+const {catalog,graphql,coverFor} = require('./catalog')
+const {APP_ORIGIN, libraryName, timeZone, port, refreshMinutes, dbPath} = require('./config')
 const {HARDCOVER_CLIENT_ID:client_id,HARDCOVER_CLIENT_SECRET:client_secret,SESSION_SECRET} = process.env
+const dates = new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short',timeZone})
+const date = time => dates.format(time)+' '+timeZone
 const redirect_uri = APP_ORIGIN+'/auth/hardcover/callback'
 const random = ()=>crypto.randomBytes(32).toString('base64url')
 const app = express()
 app.locals.libraryName = libraryName
+app.locals.date = date
 const SessionStore = require('./sessions')
 const store = new SessionStore(dbPath + '.sessions.sqlite', SESSION_SECRET)
 let library
 async function refresh(){
-  try { library = await members() }
-  catch(error){ console.error('Member lookup failed:',error.message) }
+  try { library = await catalog() }
+  catch(error){ console.error('Catalog refresh failed:',error.message) }
 }
 app.set('view engine','ejs')
 app.set('trust proxy',1)
@@ -65,9 +68,36 @@ app.use((req,res,next)=>{
   if(!member && req.method==='POST') return res.sendStatus(403)
   if(!member) return res.render('login',{ready:!!library})
   res.locals.me=req.session.user
+  res.locals.avatars=library.avatars
   next()
 })
-app.get('/',(req,res)=>res.render('home',{names:library.names}))
+app.get('/members',(req,res)=>{
+  const {names,books}=library
+  const members=Object.entries(names).map(([id,name])=>({
+    id,name,count:books.filter(book=>book.owners.includes(Number(id))).length
+  })).sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name))
+  res.render('members',{members,names})
+})
+app.get('/',(req,res)=>{
+  const {me}=res.locals
+  const {names,refreshed}=library
+  const books=library.books.map(book=>coverFor(book,me,[]))
+  res.render('library',{books,names,refreshed})
+})
+app.get('/books/:id',async(req,res)=>{
+  const book=library.books.find(b=>b.id===Number(req.params.id))
+  if(!book) return res.sendStatus(404)
+  const names=library.names
+  const data=await graphql(`{
+    books(where:{id:{_eq:${book.id}}}){
+      description release_year slug cached_tags contributions{contribution author{name bio slug}}
+      book_series{position series{name}}
+    }
+  }`,process.env.HARDCOVER_API_TOKEN)
+  if(!data.books[0]) return res.sendStatus(404)
+  res.render('book',{book,names,detail:data.books[0]})
+})
 app.use((error,req,res,next)=>res.status(502).send('Could not complete the request. Please try again.'))
 refresh()
+setInterval(refresh,refreshMinutes*60000)
 app.listen(port,APP_ORIGIN.startsWith('https:')?'0.0.0.0':'localhost')

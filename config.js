@@ -5,6 +5,7 @@ for (const key of ['HARDCOVER_API_TOKEN','HARDCOVER_CLIENT_ID','HARDCOVER_CLIENT
 if (new URL(APP_ORIGIN).origin !== APP_ORIGIN || !/^https?:/.test(APP_ORIGIN))
   throw Error('APP_ORIGIN must be an HTTP or HTTPS origin without a trailing slash')
 const libraryName = process.env.LIBRARY_NAME?.trim() || 'The Friendly Library'
+const timeZone = process.env.LIBRARY_TIME_ZONE || 'UTC'
 
 function integerSetting(name, fallback, maximum) {
   const value = Number(process.env[name] || fallback)
@@ -14,6 +15,7 @@ function integerSetting(name, fallback, maximum) {
 }
 
 const port = integerSetting('PORT', 3000, 65535)
+const refreshMinutes = integerSetting('CATALOG_REFRESH_MINUTES', 15, 1440)
 const dbPath = process.env.DB_PATH || 'library.sqlite'
 
-module.exports = {APP_ORIGIN, libraryName, port, dbPath}
+module.exports = {APP_ORIGIN, libraryName, timeZone, port, refreshMinutes, dbPath}

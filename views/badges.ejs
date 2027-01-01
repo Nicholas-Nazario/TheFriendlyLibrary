@@ -1,0 +1,9 @@
+<%
+  const genres = book.genres.filter(g=>!['fiction','nonfiction'].includes(g))
+%>
+<div class="badges">
+  <% if(book.type!=='Unclassified'){ %><span><%= book.type %></span><% } %>
+  <% for(const genre of genres){ %>
+    <span class="genre"><%= genre==='science fiction' ? 'Sci-fi' : genre %></span>
+  <% } %>
+</div>
