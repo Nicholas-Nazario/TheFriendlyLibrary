@@ -42,9 +42,8 @@ Choose one host to give friends a shared HTTPS address. Run one instance with a 
 
 ## Screenshots
 
-<!-- ![Explore shelves](docs/screenshots/explore.png) -->
-<!-- ![Library cards](docs/screenshots/members.png) -->
-<!-- ![Borrowed books and loan status](docs/screenshots/loans.png) -->
-[Screen walkthrough](docs/features.md) · [Screenshot checklist](docs/screenshots/README.md)
+| Explore | Members | My loans |
+| --- | --- | --- |
+| ![Explore shelves with available books](docs/screenshots/explore.png) | ![Library cards with links to each member’s books and reviews](docs/screenshots/members.png) | ![A received loan with a timer and return controls](docs/screenshots/loans.png) |
 
 Run `npm test` for the offline test suite. The [MIT license](LICENSE) covers this project.
