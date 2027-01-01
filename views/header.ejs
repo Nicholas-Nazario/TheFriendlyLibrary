@@ -2,8 +2,10 @@
 <header>
   <a class="brand" href="/"><img src="/books.svg" alt=""><span><%= libraryName %></span></a>
   <nav>
+    <a href="/" aria-current="<%= tab==='explore' %>">Explore</a>
     <a href="/?view=catalog" aria-current="<%= tab==='catalog' %>">Catalog</a>
     <a href="/members" aria-current="<%= tab==='members' %>">Members</a>
+    <a href="/reviews" aria-current="<%= tab==='reviews' %>">Reviews</a>
     <a href="/?view=loans" aria-current="<%= tab==='loans' %>">My loans</a>
   </nav>
   <form action="/logout" method="post">

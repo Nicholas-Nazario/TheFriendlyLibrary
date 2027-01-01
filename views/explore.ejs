@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · <%= libraryName %></title><link rel="icon" type="image/svg+xml" href="/books.svg"><link rel="stylesheet" href="/style.css">
+<%- include('header',{tab:'explore'}) %>
+<main class="explore">
+  <script src="/explore.js" defer></script>
+  <%
+    const descriptions = {
+      '5 stars': 'Books that at least one library member rated 5 stars on Hardcover.',
+      '4+ stars': 'Books that at least one library member rated 4 stars or higher on Hardcover.',
+      'Want to Read': 'Books on your Hardcover Want to Read list that someone in the library owns.',
+      'Authors on your reading list': 'Available books by authors on your Hardcover Want to Read list.',
+      'Genres on your reading list': 'Available books in genres that appear on your Hardcover Want to Read list.',
+      'Science fiction': 'Stories that imagine new technologies, distant worlds, or possible futures.',
+      'Fantasy': 'Stories about magic, mythical creatures, and imagined worlds.',
+      'Mystery & crime': 'Books about crimes, investigations, and the search for answers.',
+      'History': 'Books that explore past events, people, and societies.',
+      'Horror': 'Stories that explore fear, dread, and the supernatural.',
+      'Thrillers': 'Suspenseful stories built around danger, secrets, or high stakes.',
+      'Romance': 'Stories centered on love and relationships.',
+      'Politics': 'Books about government, political ideas, and the exercise of power.',
+      'Business': 'Books about leadership, organizations, and how businesses work.',
+      'Memoirs': 'Personal accounts of experiences from the author’s own life.',
+      'Biographies': 'Accounts of a person’s life, including autobiographies.',
+      'Classics': 'Books that Hardcover readers have tagged as classics.',
+      'Short stories': 'Collections of brief works of fiction.',
+      'Graphic novels & comics': 'Stories told through illustrations and text, including manga.',
+      'Literary fiction': 'Fiction that emphasizes character, language, and ideas.',
+      'Short reads': 'Books with 250 pages or fewer.',
+      'Long reads': 'Books with at least 500 pages.',
+      'On multiple shelves': 'Books owned by at least two library members.'
+    }
+  %>
+  <% if(!shelves.length && !more.length){ %><p>Browse the <a href="/?view=catalog">catalog</a> to see all books.</p><% } %>
+  <% for(const [index,shelf] of shelves.concat(more).entries()){ %>
+    <% if(index===shelves.length){ %>
+      <details class="explore-more">
+        <summary>
+          <span class="more-pitch"><b>More shelves</b><b>Show fewer</b></span>
+          <span class="more-count"><%= more.length %> <%= more.length===1?'collection':'collections' %></span>
+        </summary>
+    <% } %>
+    <div class="shelf-heading">
+      <div class="shelf-title">
+
+        <h2><%= shelf.title %></h2>
+        <button type="button" class="info" popovertarget="about-<%= index %>" aria-label="About <%= shelf.title %>">i</button>
+        <div class="about-shelf" id="about-<%= index %>" popover><%= descriptions[shelf.title] %></div>
+      </div>
+      <% if(shelf.title==='Want to Read' && shelf.items.length){ %>
+        <span class="burst"><span><%= shelf.items.length %> <%= shelf.items.length===1?'match':'matches' %>!</span></span>
+      <% } %>
+      <div class="controls" hidden>
+        <button type="button" aria-label="Previous books in <%= shelf.title %>" disabled>←</button>
+        <button type="button" aria-label="Next books in <%= shelf.title %>">→</button>
+      </div>
+    </div>
+    <% if(!shelf.items.length){ %>
+      <p><%= listError ? 'Could not load your Hardcover list. Sign in again to reconnect.' : 'No books on your Want to Read list match this catalog.' %></p>
+    <% } %>
+    <div class="shelf-frame">
+      <div class="shelf" tabindex="0" role="region" aria-label="<%= shelf.title %>">
+        <% for(const book of shelf.items){ %>
+          <a href="/books/<%= book.id %>">
+            <div class="cover"><% if(book.cover){ %><img loading="lazy" src="<%= book.cover %>" alt=""><% }else{ %><%= book.title %><% } %></div>
+            <span class="availability <%= book.availability==='You own this' ? 'owned' : book.availability==='Available to borrow' ? 'available' : 'waiting' %>">
+              <span aria-hidden="true"></span><%= book.availability %>
+            </span>
+            <strong><%= book.title %></strong>
+            <span class="meta authors"><%= book.authors.slice(0,2).join(', ') %><%= book.authors.length>2 ? ' +'+(book.authors.length-2)+' more' : '' %></span>
+            <%- include('badges',{book}) %>
+            <% if(book.pages){ %><span class="meta"><%= book.pages %> pages</span><% } %>
+          </a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+  <% if(more.length){ %></details><% } %>
+</main></html>

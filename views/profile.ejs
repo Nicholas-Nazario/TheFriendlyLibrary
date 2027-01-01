@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= id === null ? 'All reviews' : names[id] %> · <%= libraryName %></title><link rel="icon" type="image/svg+xml" href="/books.svg"><link rel="stylesheet" href="/style.css">
+<%- include('header',{tab:id === null ? 'reviews' : ''}) %>
+<script defer src="/reviews.js"></script>
+<main class="profile">
+  <div class="profile-window">
+    <div class="profile-titlebar"><%= libraryName %></div>
+    <% if(id !== null){ %><div class="profile-identity">
+      <div><span class="profile-label">Member</span><div class="profile-member"><%- include('member',{id}) %></div></div>
+      <a class="button profile-external" href="https://hardcover.app/@<%= encodeURIComponent(names[id]) %>">Hardcover profile ↗</a>
+    </div>
+    <% } %>
+    <div class="profile-list-heading"><h2><%= id === null ? 'All member reviews' : 'Reviews' %></h2><span><%= reviews.length %> <%= reviews.length === 1 ? 'review' : 'reviews' %></span></div>
+    <div class="profile-reviews">
+      <% if(!reviews.length){ %><div class="profile-empty"><strong>No reviews yet</strong><p>No visible reviews on Hardcover.</p></div><% } %>
+      <% for(const reader of reviews){ %>
+        <article class="profile-review">
+          <div class="profile-review-body">
+            <div class="profile-review-content"><%- include('review',{reader,showReviewer:id === null,showTitle:true,catalogIds}) %></div>
+          </div>
+        </article>
+      <% } %>
+    </div>
+  </div>
+</main></html>

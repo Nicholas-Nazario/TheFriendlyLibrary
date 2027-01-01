@@ -1,7 +1,9 @@
+const formatReview=require('./review')
 const express = require('express')
+const explore = require('./explore')
 const session = require('express-session')
 const crypto = require('node:crypto')
-const {catalog,graphql,coverFor} = require('./catalog')
+const {catalog,graphql,coverFor,metadata} = require('./catalog')
 const {ledger,actions} = require('./loans')
 const {APP_ORIGIN, libraryName, timeZone, port, refreshMinutes, inboxDays, dbPath} = require('./config')
 const {HARDCOVER_CLIENT_ID:client_id,HARDCOVER_CLIENT_SECRET:client_secret,SESSION_SECRET} = process.env
@@ -92,12 +94,60 @@ app.get('/members',(req,res)=>{
   })).sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name))
   res.render('members',{members,names})
 })
+app.get(['/reviews','/members/:id'],async(req,res)=>{
+  const {names,books}=library
+  const id=req.params.id===undefined ? null : Number(req.params.id)
+  if(id!==null && !Object.hasOwn(names,id)) return res.sendStatus(404)
+  const ids=id===null ? Object.keys(names).map(Number).filter(Number.isSafeInteger) : [id]
+  const {user_books}=ids.length ? await graphql(`{user_books(
+    where:{user_id:{_in:[${ids}]},status_id:{_eq:3},review:{_is_null:false}}
+    order_by:{last_read_date:desc_nulls_last}){
+    user_id book_id last_read_date rating review review_has_spoilers
+    book{title slug image{url} contributions{contributor_role_id primary_override author{name}}}
+  }}`,process.env.HARDCOVER_API_TOKEN) : {user_books:[]}
+  const reviews=user_books.filter(row=>row.review?.trim() && row.book && Object.hasOwn(names,row.user_id))
+  for(const {book} of reviews) book.authors=metadata(book).authors
+  res.render('profile',{formatReview,id,names,reviews,catalogIds:new Set(books.map(book=>book.id))})
+})
 app.get('/',async(req,res)=>{
   const {me}=res.locals
   const {names,refreshed}=library
   const all=loans.all()
   const mine=req.query.view==='loans'
   const books=library.books.map(book=>coverFor(book,me,all))
+  if(!mine && req.query.view!=='catalog'){
+    const cards=books.map(book=>({...book,availability:explore.availability(book,me,all)}))
+    let matches=[]
+    let interests=[]
+    let listError=false
+    try {
+      const query=`{me{id user_books(where:{status_id:{_eq:1}}){book_id book{cached_tags contributions{contributor_role_id primary_override author{name}}}}}}`
+      const account=(await graphql(query,req.session.accessToken)).me[0]
+      if(account?.id!==me) throw Error('Account mismatch')
+      let rows=account.user_books
+      if(!rows.length){
+        const configured=(await graphql(query,process.env.HARDCOVER_API_TOKEN)).me[0]
+        if(configured?.id===me) rows=configured.user_books
+      }
+      interests=rows.map(row=>row.book).filter(Boolean).map(metadata)
+      const wanted=new Set(rows.map(row=>row.book_id))
+      matches=cards.filter(book=>wanted.has(book.id))
+    } catch {
+      listError=true
+    }
+    const available=cards.filter(book=>book.availability==='Available to borrow')
+    const authors=new Set(interests.flatMap(book=>book.authors))
+    const genres=new Map()
+    for(const book of interests){
+      for(const genre of book.genres){
+        if(genre!=='fiction' && genre!=='nonfiction') genres.set(genre,(genres.get(genre)||0)+1)
+      }
+    }
+    const score=book=>
+      book.genres.reduce((sum,genre)=>sum+Math.min(3,genres.get(genre)||0),0)
+    const {shelves,more}=explore(matches,available,authors,score)
+    return res.render('explore',{shelves,more,names,listError})
+  }
   const lent=req.query.side==='lent'
   const entries=mine ? all.filter(l=>(lent ? l.owner : l.borrower)===me) : []
   res.render('library',{books,names,refreshed,all,mine,lent,entries,actions,loans,
@@ -112,10 +162,13 @@ app.get('/books/:id',async(req,res)=>{
       description release_year slug cached_tags contributions{contribution author{name bio slug}}
       book_series{position series{name}}
     }
+    user_books(where:{book_id:{_eq:${book.id}},user_id:{_in:[${Object.keys(names)}]},status_id:{_eq:3}}){
+      user_id last_read_date rating review review_has_spoilers
+    }
   }`,process.env.HARDCOVER_API_TOKEN)
   if(!data.books[0]) return res.sendStatus(404)
   const entries=loans.all().filter(l=>l.book===book.id)
-  res.render('book',{book,names,detail:data.books[0],entries,loans,actions})
+  res.render('book',{formatReview,book,names,detail:data.books[0],readers:data.user_books,entries,loans,actions})
 })
 app.post('/request',(req,res)=>{
   const book=library.books.find(b=>b.id===Number(req.body.book))

@@ -20,6 +20,7 @@
           <% if(count){ %>
             <a class="button" href="/?view=catalog&amp;owner=<%= id %>">Browse <%= count %> <%= count===1?'book':'books' %></a>
           <% }else{ %><span>No books yet</span><% } %>
+          <a class="button" href="/members/<%= id %>">View reviews</a>
         </div>
       </article>
     <% } %>

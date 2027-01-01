@@ -2,6 +2,7 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><%= book.title %> · <%= libraryName %></title><link rel="icon" type="image/svg+xml" href="/books.svg"><link rel="stylesheet" href="/style.css">
 <%- include('header',{tab:''}) %>
+<script defer src="/reviews.js"></script>
 <main class="detail">
   <aside>
     <h2>Copies</h2>
@@ -44,6 +45,14 @@
     <% for(const {author} of detail.contributions){ if(!author?.bio) continue %>
       <h2>About <%= author.name %></h2>
       <p class="description"><%= author.bio %></p>
+    <% } %>
+    <h2>Read by library members</h2>
+    <% if(!readers.length){ %><p>No visible completed reads on Hardcover.</p><% } %>
+    <% for(const reader of readers){ %>
+      <article>
+        <%- include('member',{id:reader.user_id}) %>
+        <%- include('review',{reader}) %>
+      </article>
     <% } %>
     <h2>Borrowing history</h2>
     <% if(!entries.length){ %><p>No loans or requests yet.</p><% } %>
