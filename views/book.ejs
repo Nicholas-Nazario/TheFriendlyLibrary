@@ -5,7 +5,7 @@
 <main class="detail">
   <aside>
     <h2>Copies</h2>
-    <% for(const id of book.owners){ %>
+    <% for(const id of book.owners){ const active=entries.find(l=>l.owner===id&&l.active) %>
       <% const edition=book.editions[id], cover=edition?.cover || book.cover %>
       <div class="copy-edition">
         <% if(cover){ %><img src="<%= cover %>" alt=""><% } %>
@@ -13,6 +13,14 @@
           <% if(edition?.isbn){ %><div class="meta">ISBN <%= edition.isbn %></div><% } %>
         </div>
       </div>
+      <% if(active){ %><%= active.status %> · <%- include('member',{id:active.borrower}) %>
+      <% }else if(id===me){ %>Your copy
+      <% }else{ %>
+        <form method="post" action="/request">
+          <input type="hidden" name="book" value="<%= book.id %>">
+          <button name="owner" value="<%= id %>">Request copy</button>
+        </form>
+      <% } %>
     <% } %>
   </aside>
   <div>
@@ -36,6 +44,14 @@
     <% for(const {author} of detail.contributions){ if(!author?.bio) continue %>
       <h2>About <%= author.name %></h2>
       <p class="description"><%= author.bio %></p>
+    <% } %>
+    <h2>Borrowing history</h2>
+    <% if(!entries.length){ %><p>No loans or requests yet.</p><% } %>
+    <% for(const loan of entries){ %>
+      <article class="loan">
+        <strong><%- include('member',{id:loan.owner}) %> → <%- include('member',{id:loan.borrower}) %> · <%= loan.status %></strong>
+        <%- include('history',{loan}) %>
+      </article>
     <% } %>
   </div>
 </main></html>

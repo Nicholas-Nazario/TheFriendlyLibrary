@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><%= libraryName %></title><link rel="icon" type="image/svg+xml" href="/books.svg"><link rel="stylesheet" href="/style.css">
-<%- include('header',{tab:'catalog'}) %>
+<%- include('header',{tab:mine?'loans':'catalog'}) %>
 <main>
+<% if(conflict){ %><p role="alert">The copy or loan status changed. Check the latest details before trying again.</p><% } %>
+<% if(!mine){ %>
   <form class="search">
 
     <input name="q" type="search" aria-label="Search books" placeholder="Search by title or author">
@@ -60,12 +62,55 @@
     <article data-book="<%= JSON.stringify(book) %>">
       <a class="cover" href="/books/<%= book.id %>" aria-label="View <%= book.title %>"><% if(book.cover){ %><img loading="lazy" alt="" src="<%= book.cover %>"><% } else { %><%= book.title %><% } %></a>
       <div><h2><a href="/books/<%= book.id %>"><%= book.title %></a></h2><p class="meta"><%= book.authors.join(", ") %></p><%- include('badges',{book}) %><% if(book.pages){ %><p class="meta"><%= book.pages %> pages</p><% } %></div>
-      <% for(const id of book.owners){ %>
+      <% for(const id of book.owners){ const loan=all.find(l=>l.book===book.id&&l.owner===id&&l.active) %>
         <div class="copy">
           <strong><%- include('member',{id:id}) %></strong>
+          <% if(loan){ %>
+            <details><summary><%= loan.status %> · <%- include('member',{id:loan.borrower}) %></summary>
+              <%- include('history',{loan}) %>
+            </details>
+          <% }else if(id===me){ %>Your copy
+          <% }else{ %>
+            <form action="/request" method="post">
+              <input type="hidden" name="book" value="<%= book.id %>">
+              <button name="owner" value="<%= id %>">Request</button>
+            </form>
+          <% } %>
         </div>
       <% } %>
     </article>
   <% } %>
   </section>
+<% }else{ %>
+  <nav class="loan-tabs" aria-label="My loans">
+
+    <a href="/?view=loans" aria-current="<%= !lent %>">Books I’ve borrowed</a>
+    <a href="/?view=loans&amp;side=lent" aria-current="<%= lent %>">Books I’ve lent</a>
+    <button type="button" class="info" popovertarget="loan-guide" aria-label="How the loan timer works">i</button>
+  </nav>
+  <aside id="loan-guide" popover aria-labelledby="guide-title">
+    <h2 id="guide-title">Loan timer
+      <button type="button" popovertarget="loan-guide" popovertargetaction="hide" aria-label="Close">×</button>
+    </h2>
+    <table>
+      <thead><tr><th>Status</th><th>Lender timer</th><th>Borrower timer</th></tr></thead>
+      <tbody>
+        <tr><th>Requested</th><td>Running</td><td>—</td></tr>
+        <tr><th>Shipped</th><td>Stopped</td><td>Running</td></tr>
+        <tr><th>Received</th><td>Stopped</td><td>Running</td></tr>
+        <tr><th>Returning</th><td>Stopped</td><td>Running</td></tr>
+        <tr><th>Returned</th><td>Stopped</td><td>Stopped</td></tr>
+      </tbody>
+    </table>
+    <p>For an in-person handoff, mark the book Received to start the borrower’s timer.</p>
+  </aside>
+  <% if(!entries.length){ %><p class="empty-loans"><%= lent ? 'Requests for your books and lending history will appear here.' : 'Your requests and borrowing history will appear here.' %></p><% } %>
+  <% for(const loan of entries){ %>
+    <article class="loan">
+      <h2><a href="/books/<%= loan.book %>"><%= loan.title %></a></h2>
+      <p><%- include('member',{id:loan.owner}) %> → <%- include('member',{id:loan.borrower}) %> · <strong><%= loan.status %></strong></p>
+      <%- include('history',{loan}) %>
+    </article>
+  <% } %>
+<% } %>
 </main></html>

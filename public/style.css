@@ -31,6 +31,7 @@ img {width:100%;height:100%;object-fit:contain}
 .copy button,header button {padding:6px 10px;font-size:14px}
 summary {cursor:pointer;color:#006096}
 .meta {color:#526779;font-size:14px}
+.loan {margin-bottom:16px}
 .login {text-align:center;margin-top:20vh}
 .login p {margin-bottom:32px}
 .mark {display:block;width:104px;height:104px;margin:0 auto 20px;border-radius:0}
@@ -109,8 +110,14 @@ input:focus-visible,select:focus-visible {outline:2px solid var(--blue);outline-
 .options small {margin-left:auto;color:#526779}
 .options input[name=genres] {text-transform:capitalize}
 @media(min-width:901px) and (max-width:1080px){#filters:not([hidden]){grid-template-columns:repeat(3,1fr)}}
+.info {flex:none;width:24px;height:24px;padding:0;border:1px solid #7b9bb3;border-radius:50%;background:transparent;color:#075582;font:bold italic 16px Georgia,serif}
+.info:hover,.info:focus-visible {background:#075582;color:white}
 .member {display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
 .member img,.detail .member img {width:24px;height:24px;object-fit:cover;border-radius:50%}
+.loan-tabs {margin-bottom:24px}
+.loan-tabs a {text-decoration:none;color:#075582;background:white}
+.loan-tabs a[aria-current=true],.loan-tabs a:hover {background:#075582;color:white}
+
 /* Desktop surfaces and controls */
 :root {
   --desk:#d7d6cb;
@@ -123,13 +130,13 @@ body {background-image:repeating-linear-gradient(0deg,#00000004 0 1px,transparen
 header {padding:12px 5%;border-bottom:4px solid var(--blue);background:var(--bar)}
 .brand {font-size:23px;font-weight:900;letter-spacing:-.6px;line-height:1.1}
 .brand img {width:54px;height:54px;border:1px solid #eee}
-nav a,button,.button,.search .toggle,.search select[name=order],#clear,#active-filters button {
+nav a,button,.button,.search .toggle,.search select[name=order],.loan-tabs a,#clear,#active-filters button {
   border:1px solid #555;background:var(--desk);color:#152136;
   box-shadow:var(--raised);font:bold 14px Tahoma,Arial,sans-serif;padding:9px 14px
 }
 .search select[name=order] {padding-block:8px}
-nav a:hover,button:hover,.button:hover,.search select[name=order]:hover {background:#f4f3eb;color:#082f70}
-nav a[aria-current=true],.search .toggle[aria-expanded=true],
+nav a:hover,button:hover,.button:hover,.search select[name=order]:hover,.loan-tabs a:hover {background:#f4f3eb;color:#082f70}
+nav a[aria-current=true],.loan-tabs a[aria-current=true],.search .toggle[aria-expanded=true],
 button:active,.button:active {background:#fff;color:var(--navy);box-shadow:var(--recessed)}
 nav a[aria-current=true] {border-bottom:3px solid var(--blue)}
 input:not([type=range],[type=checkbox]),select {
@@ -184,6 +191,79 @@ header .brand::before {
   -webkit-text-stroke:1px #101928;
   transform:rotate(-2deg);
 }
+/* Loan timer */
+.loan-meter {
+  width:min(100%,360px);margin:12px 0 18px;padding:6px;background:#babbb3;
+  border:3px outset #eee;box-shadow:3px 3px #252729;container-type:inline-size
+}
+.meter-plate {
+  display:flex;align-items:center;gap:8px;padding:3px 7px;
+  background:#003576;color:white;font:900 italic 18px Arial,sans-serif;
+  letter-spacing:-.6px;text-shadow:2px 2px #01132e
+}
+.meter-plate::before {
+  content:"";width:10px;height:10px;border-radius:50%;border:2px inset silver;
+  background:radial-gradient(at 35% 30%,white,#ff263c 35%,#910000)
+}
+.meter-plate::after {
+  content:"";flex:1;height:13px;background:repeating-linear-gradient(-60deg,#ffd800 0 7px,#141414 7px 14px)
+}
+.meter-screen {
+  display:flex;justify-content:space-evenly;margin:5px 0;padding:7px 0;
+  background:repeating-linear-gradient(#081e13 0 2px,#07150f 2px 4px);
+  border:3px inset #ccc;text-align:center;color:#b3d7b8;
+  font:bold 10px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase
+}
+.meter-screen b {
+  display:block;font:bold min(12cqi,42px)/1 'Courier New',monospace;
+  letter-spacing:-.04em;color:#8aff70;text-shadow:0 0 7px #49ff4f85
+}
+.meter-screen div:last-child b {color:#ffbc40;text-shadow:0 0 7px #ff970080}
+.meter-footer {display:flex;align-items:center;justify-content:space-between;gap:6px;color:#222;font:bold italic 12px Arial,sans-serif}
+.meter-footer button {flex:none;padding:4px;font:11px Arial,sans-serif}
+.meter-plate small {font:bold 11px Arial,sans-serif;letter-spacing:0;text-shadow:none;color:#ffda00}
+
+.loan-tabs .info {color:white;background:var(--navy);border-color:var(--navy)}
+.loan-tabs .info:hover {background:var(--blue)}
+#loan-guide {
+  width:min(420px,94vw);max-height:90dvh;padding:4px;background:var(--desk);
+  border:3px outset white;box-shadow:5px 5px #151617;color:#172331;font-size:14px
+}
+#loan-guide h2 {
+  display:flex;align-items:center;justify-content:space-between;margin:0;
+  background:var(--bar);color:white;font:bold italic 18px Arial;padding:4px 6px
+}
+#loan-guide button {padding:0 6px;font:bold 17px Arial}
+#loan-guide table {width:100%;border-collapse:collapse;background:white;font-size:13px}
+#loan-guide th,#loan-guide td {padding:5px;border:1px solid #91938e;text-align:left}
+#loan-guide thead {background:#dfdfd7}
+#loan-guide p {margin:10px}
+#loan-guide p:last-child {font-style:italic}
+#mail-open {position:relative;display:flex;align-items:center;margin-right:7px}
+#mail-open strong:not([hidden]) {
+  position:absolute;right:-12px;top:-11px;display:grid;place-items:center;
+  box-sizing:border-box;min-width:24px;height:24px;padding:0 5px;
+  background:#ce0b2c;color:white;border:2px solid white;border-radius:14px;
+  box-shadow:0 1px 2px #00144266;
+  font:bold 14px/1 Arial,sans-serif
+}
+#mail {margin:0 0 0 auto;padding:4px;width:min(420px,100%);height:100dvh;max-height:none;max-width:100%;box-sizing:border-box;border:3px outset white;background:#ccc; color:#102459;font:15px/1.4 Verdana,sans-serif}
+#mail::backdrop {background:#00143880}
+#mail form {position:sticky;top:0;background:linear-gradient(90deg,navy,#126aba);color:white;padding:5px 8px;justify-content:space-between}
+#mail button {font:bold 13px Arial;background:#ddd;color:#111;border:3px outset white;border-radius:0;padding:4px 8px;box-shadow:none}
+#mail button:active {border-style:inset}
+#mail .mail-body {display:block;padding:16px;background:#edf5ff;border:2px inset white}
+#mail h2 {font:bold italic 28px Georgia;color:navy;margin:0}
+#mail .letter {display:block;padding:13px;background:white;border:1px solid #adc1da;margin-top:12px;overflow-wrap:anywhere}
+#mail .letter.unread {border-left:5px solid #1359c3;background:#fffbe4}
+#mail time {display:block;font-size:12px;margin-bottom:6px}
+#mail .unread time:before {content:"● NEW  ";color:#1251ab;font-weight:bold}
+#mail .letter button {margin-left:16px}
+#mail .letter a {color:navy;font-size:13px}
+#mail .letter p {margin:8px 0 14px;color:#455574;font-size:14px}
+#mail .letter strong {font-size:16px;color:#123b94}
+#mail .letter strong:last-child {display:block;margin-top:4px;font:bold 21px/1.2 Georgia,serif;color:#102459}
+
 .brand img {background:#c0c0c0;flex:none}
 .brand {overflow-wrap:anywhere;max-width:100%}
 .login {padding:34px 24px;background:#fff8e7}

@@ -1,0 +1,31 @@
+<% if(loan.checkout){ %><p>Checked out <%= date(loan.checkout) %></p><% } %>
+<%
+  const events = loans.history(loan.id)
+  const lender = me === loan.owner
+  const start = lender ? events.find(event => event.status === 'Requested')?.time : loan.checkout
+  const since = lender ? 'request' : events.some(event => event.status === 'Shipped') ? 'shipment' : 'receipt'
+  if(loan.active && start != null && (!lender || loan.status === "Requested")){
+%>
+  <div class="loan-meter" data-start="<%= start %>" hidden>
+    <div class="meter-plate">Loan timer <small>Since <%= since %></small></div>
+    <div class="meter-screen" role="timer" aria-label="Time since <%= since %>">
+      <% for(const unit of ['Days','Hrs','Min','Sec']){ %>
+        <div><b></b><%= unit %></div>
+      <% } %>
+    </div>
+    <div class="meter-footer">
+      <span>Elapsed time</span>
+      <button type="button">Freeze display</button>
+    </div>
+  </div>
+<% } %>
+<% if(loan.active && [loan.borrower,loan.owner].includes(me)){ %>
+  <form method="post" action="/update">
+    <input type="hidden" name="id" value="<%= loan.id %>">
+    <input type="hidden" name="previous" value="<%= loan.status %>">
+    <% for(const status of actions[loan.status]){ %><button name="status" value="<%= status %>"><%= status %></button><% } %>
+  </form>
+<% } %>
+<% for(const event of events){ %>
+  <p class="meta"><%= event.status %> by <%- include('member',{id:event.actor}) %> · <%= date(event.time) %></p>
+<% } %>
