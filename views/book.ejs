@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= book.title %> · <%= libraryName %></title><link rel="icon" type="image/svg+xml" href="/books.svg"><link rel="stylesheet" href="/style.css">
+<%- include('header',{tab:''}) %>
+<main class="detail">
+  <aside>
+    <h2>Copies</h2>
+    <% for(const id of book.owners){ %>
+      <% const edition=book.editions[id], cover=edition?.cover || book.cover %>
+      <div class="copy-edition">
+        <% if(cover){ %><img src="<%= cover %>" alt=""><% } %>
+        <div><strong><%- include('member',{id:id}) %></strong>
+          <% if(edition?.isbn){ %><div class="meta">ISBN <%= edition.isbn %></div><% } %>
+        </div>
+      </div>
+    <% } %>
+  </aside>
+  <div>
+    <h1><%= book.title %></h1>
+    <h2><%= book.authors.join(', ') %></h2>
+    <p class="meta"><%= [detail.release_year,book.pages && book.pages+' pages',book.type].filter(Boolean).join(' · ') %></p>
+    <% for(const item of detail.book_series){ %>
+      <p><%= item.series?.name %><%= item.position ? ' · Book '+item.position : '' %></p>
+    <% } %>
+    <% for(const category of ['Genre','Tag']){ const labels=detail.cached_tags?.[category]||[] %>
+      <% if(labels.length){ %><h3><%= category %>s</h3>
+        <div class="tags"><% for(const label of labels){ %><span><%= label.tag %></span><% } %></div>
+      <% } %>
+    <% } %>
+    <h3>Credits</h3>
+    <% for(const credit of detail.contributions){ if(!credit.author) continue %>
+      <p><%= credit.author.name %> · <%= credit.contribution %></p>
+    <% } %>
+    <p class="description"><%= detail.description || 'No description available.' %></p>
+    <a href="https://hardcover.app/books/<%= encodeURIComponent(detail.slug) %>">View on Hardcover ↗</a>
+    <% for(const {author} of detail.contributions){ if(!author?.bio) continue %>
+      <h2>About <%= author.name %></h2>
+      <p class="description"><%= author.bio %></p>
+    <% } %>
+  </div>
+</main></html>

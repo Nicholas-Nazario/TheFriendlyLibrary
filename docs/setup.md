@@ -1,6 +1,6 @@
 # First-time setup
 
-Start on your own computer with one Hardcover account. Once you can sign in, [add friends](members.md). You need one personal access token and one OAuth app for the whole library. Each friend signs in with their own Hardcover account.
+Start on your own computer with one Hardcover account. Once you can sign in and see your books, [add friends](members.md). You need one personal access token and one OAuth app for the whole library. Each friend signs in with their own Hardcover account.
 
 ## 1. Create the local files
 
@@ -16,7 +16,9 @@ The setup command creates two files in that folder and generates a random `SESSI
 - `.env` holds credentials and settings. Use the values in [the example](../.env.example) for local development.
 - `members.yaml` lists the people allowed to sign in. See [the example roster](../members.example.yaml).
 
-## 2. Choose members
+## 2. Prepare your Hardcover account
+
+Sign in to [Hardcover](https://hardcover.app/) and check your lists. Create a list named exactly **Owned** if you need one. Add a book you own so you can recognize it in the catalog. The account supplying the token must be able to read each member’s Owned list.
 
 Replace the entire example roster in `members.yaml` with your username. For example, if your profile is `https://hardcover.app/@river`, use
 
@@ -25,11 +27,11 @@ members:
   - username: "river"
 ```
 
-## 3. Get the API token
+## 3. Get the catalog token
 
 Open [Hardcover API settings](https://hardcover.app/account/api) while signed in. Find your personal access token in the API section. Create one if needed. Give it read access to the library data and lists you want to share. For your own private lists, include private library read access.
 
-Copy the token into `HARDCOVER_API_TOKEN` in `.env`. The server uses this token to look up member accounts. You can paste the token with or without the `Bearer ` prefix. Keep it on the server.
+Copy the token into `HARDCOVER_API_TOKEN` in `.env`. The server uses this token to build the shared catalog and retrieve visible reading records. You can paste the token with or without the `Bearer ` prefix. Keep it on the server.
 
 ## 4. Register sign-in
 
@@ -57,11 +59,16 @@ Keep the generated session secret. If you created `.env` manually and `SESSION_S
 
 Hardcover uses the client credentials to identify your app. When a member approves sign-in, the app checks their identity against the roster. Members never need to send you a token.
 
-## 5. Sign in
+## 5. Verify the catalog and sign in
 
-Run `npm start`.
+```sh
+npm run check
+npm start
+```
 
-Open [http://localhost:3000/](http://localhost:3000/) and choose **Sign in with Hardcover**. Approve access and confirm that the welcome page shows your username. This browser step verifies the OAuth credentials. Use Ctrl+C in the terminal to stop the server.
+Run the second command after the check succeeds. The check reads the roster and contacts Hardcover. It prints the member count, distinct book count, and redirect URI. It leaves the running server and loan database alone.
+
+Open [http://localhost:3000/](http://localhost:3000/) and choose **Sign in with Hardcover**. Approve access and confirm that you return to the catalog. Open **Catalog** and look for your book. This browser step verifies the OAuth credentials. Use Ctrl+C in the terminal to stop the server.
 
 ## If something goes wrong
 
@@ -69,9 +76,9 @@ Open [http://localhost:3000/](http://localhost:3000/) and choose **Sign in with 
 | --- | --- |
 | Missing setting | Check the spelling in `.env`. Run commands from the directory containing `package.json`. |
 | Hardcover HTTP 401 or 403 | Check the personal access token and its read permissions. Replace an expired or revoked token. |
-| Unknown username | Check the exact username. Remove any example usernames. |
+| Unknown username or incomplete Owned list | Check the exact username, the list name and visibility. Remove any example usernames. |
 | Address already in use | Choose a free port, update both `PORT` and `APP_ORIGIN`, and register the new redirect URI. |
 | Sign-in fails after approval | Check the client ID, client secret, allowed scopes and exact redirect URI. Start a fresh sign-in from the library. |
-| Member list unavailable | Read the server log and verify the token and usernames. |
+| Catalog unavailable | Run `npm run check` and read the server log. Startup requires a complete catalog. Later failed refreshes keep the last complete catalog. |
 
 See [configuration](configuration.md).

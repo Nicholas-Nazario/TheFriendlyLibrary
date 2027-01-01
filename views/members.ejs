@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Members · <%= libraryName %></title><link rel="icon" type="image/svg+xml" href="/books.svg"><link rel="stylesheet" href="/style.css">
+<%- include('header',{tab:'members'}) %>
+<main class="directory">
+  <h1>Members</h1>
+  <section aria-label="Library members">
+    <% for(const {id,name,count} of members){ %>
+      <article>
+        <div class="card-heading">Library Card</div>
+        <div class="card-holder">
+          <img src="<%= avatars[id] || '/books.svg' %>" alt="">
+          <div>
+            <small>Cardholder</small>
+            <h2><a href="https://hardcover.app/@<%= encodeURIComponent(name) %>" target="_blank" rel="noopener" aria-label="@<%= name %> on Hardcover (opens in a new tab)">@<%= name %> ↗</a></h2>
+          </div>
+        </div>
+        <div class="card-number">No. <%= String(id).padStart(7,'0') %></div>
+        <div class="card-actions">
+          <% if(count){ %>
+            <a class="button" href="/?view=catalog&amp;owner=<%= id %>">Browse <%= count %> <%= count===1?'book':'books' %></a>
+          <% }else{ %><span>No books yet</span><% } %>
+        </div>
+      </article>
+    <% } %>
+  </section>
+</main></html>

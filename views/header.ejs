@@ -1,5 +1,9 @@
 <header>
   <a class="brand" href="/"><img src="/books.svg" alt=""><span><%= libraryName %></span></a>
+  <nav>
+    <a href="/?view=catalog" aria-current="<%= tab==='catalog' %>">Catalog</a>
+    <a href="/members" aria-current="<%= tab==='members' %>">Members</a>
+  </nav>
   <form action="/logout" method="post">
     <button>Sign out @<%= names[me] %></button>
   </form>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= libraryName %></title><link rel="icon" type="image/svg+xml" href="/books.svg"><link rel="stylesheet" href="/style.css">
+<%- include('header',{tab:'catalog'}) %>
+<main>
+  <form class="search">
+
+    <input name="q" type="search" aria-label="Search books" placeholder="Search by title or author">
+    <button type="button" class="toggle" aria-expanded="false" aria-controls="filters">Filters<span id="total"></span></button>
+    <select name="order" aria-label="Sort books">
+      <option value="author">Author surname A–Z</option>
+      <option value="reverse">Author surname Z–A</option>
+      <option value="title">Title A–Z</option>
+      <option value="titleReverse">Title Z–A</option>
+      <option value="short">Shortest first</option>
+      <option value="long">Longest first</option>
+    </select>
+    <div id="filters" hidden>
+      <fieldset>
+        <legend>Book type</legend>
+        <% for(const type of ['Fiction','Nonfiction','Unclassified']){ %>
+          <label><input type="checkbox" name="type" value="<%= type %>"><%= type %></label>
+        <% } %>
+      </fieldset>
+      <% for(const [field,label] of [['genres','Genres'],['authors','Authors']]){ %>
+        <fieldset class="picker">
+          <legend><%= label %></legend>
+          <input type="search" placeholder="Search <%= label.toLowerCase() %>" aria-label="Search <%= label.toLowerCase() %>" autocomplete="off">
+          <div class="options">
+            <% for(const value of [...new Set(books.flatMap(b=>b[field]))].sort((a,b)=>a.localeCompare(b))){ %>
+              <label><input type="checkbox" name="<%= field %>" value="<%= value %>"><%= value %><small><%= books.filter(b=>b[field].includes(value)).length %></small></label>
+            <% } %>
+            <p hidden>No matches</p>
+          </div>
+        </fieldset>
+      <% } %>
+      <div class="limits">
+        <label for="owner">Owner</label>
+        <select name="owner" id="owner">
+          <option value="">All shelves</option>
+          <% for(const id of Object.keys(names)){ %><option value="<%= id %>">@<%= names[id] %></option><% } %>
+        </select>
+    <% const limit = Math.max(1,...books.map(b=>b.pages||0)) %>
+    <div class="pages">
+      <output id="range" for="min max">All page counts</output>
+      <div class="track">
+        <input type="range" id="min" name="min" min="0" max="<%= limit %>" value="0" aria-label="Minimum pages">
+        <input type="range" id="max" name="max" min="0" max="<%= limit %>" value="<%= limit %>" aria-label="Maximum pages">
+      </div>
+    </div>
+        <button type="button" id="clear">Clear filters</button>
+      </div>
+    </div>
+  </form>
+  <div id="active-filters"></div>
+  <p class="meta"><span id="count" aria-live="polite"><%= books.length %> books</span> · Updated <%= date(refreshed) %></p>
+  <script src="/search.js" defer></script>
+  <section>
+  <% for(const book of books){ %>
+    <article data-book="<%= JSON.stringify(book) %>">
+      <a class="cover" href="/books/<%= book.id %>" aria-label="View <%= book.title %>"><% if(book.cover){ %><img loading="lazy" alt="" src="<%= book.cover %>"><% } else { %><%= book.title %><% } %></a>
+      <div><h2><a href="/books/<%= book.id %>"><%= book.title %></a></h2><p class="meta"><%= book.authors.join(", ") %></p><%- include('badges',{book}) %><% if(book.pages){ %><p class="meta"><%= book.pages %> pages</p><% } %></div>
+      <% for(const id of book.owners){ %>
+        <div class="copy">
+          <strong><%- include('member',{id:id}) %></strong>
+        </div>
+      <% } %>
+    </article>
+  <% } %>
+  </section>
+</main></html>
