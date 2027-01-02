@@ -29,6 +29,7 @@ app.set('view engine','ejs')
 app.set('trust proxy',1)
 app.use(express.static('public'))
 app.get('/health',(_,res)=>res.send('OK'))
+app.get('/ready',(_,res)=>library ? res.send('Ready') : res.status(503).send('Waiting for catalog'))
 app.use(express.urlencoded({extended:false,limit:'4kb'}))
 app.use(session({store,secret:SESSION_SECRET,resave:false,saveUninitialized:false,
   cookie:{sameSite:'lax',secure:APP_ORIGIN.startsWith('https:'),maxAge:86400000}}))

@@ -2,7 +2,17 @@
 
 Start on your own computer with one Hardcover account. Once you can sign in and see your books, [add friends](members.md). You need one personal access token and one OAuth app for the whole library. Each friend signs in with their own Hardcover account.
 
+| What you need | Where it comes from | Purpose |
+| --- | --- | --- |
+| Personal access token | [Hardcover API settings](https://hardcover.app/account/api) | Read the shared catalog |
+| Client ID and client secret | [Developer Apps on the API page](https://hardcover.app/account/api) | Sign members in |
+| Session secret | Generated locally | Protect sessions |
+
 ## 1. Create the local files
+
+Choose one setup method. For guided setup, follow the [wizard instructions](../README.md#try-it-on-your-computer), referring to steps 2–4 as you answer. The wizard writes both files for you. Continue at step 5. It refuses to overwrite an existing setup.
+
+### Manual setup
 
 Install [Node.js 24](https://nodejs.org/) with npm. Clone or download this repository, open a terminal in the folder containing `package.json`, and run
 
@@ -33,9 +43,11 @@ Open [Hardcover API settings](https://hardcover.app/account/api) while signed in
 
 Copy the token into `HARDCOVER_API_TOKEN` in `.env`. The server uses this token to build the shared catalog and retrieve visible reading records. You can paste the token with or without the `Bearer ` prefix. Keep it on the server.
 
+![Hardcover API keys page with the Create API Key button](screenshots/tokens.png)
+
 ## 4. Register sign-in
 
-In the same [API settings](https://hardcover.app/account/api), open **Developer Apps** and create an app. Choose **Web app (server-side)**, which uses a confidential client. [Hardcover’s OAuth guide](https://github.com/hardcoverapp/hardcover-docs/blob/main/src/content/docs/api/OAuth.mdx#registering-an-app) explains the registration fields.
+Open [New developer app](https://hardcover.app/account/developer-apps/new) in Hardcover. Choose **Web app (server-side)**, which uses a confidential client. [Hardcover’s OAuth guide](https://github.com/hardcoverapp/hardcover-docs/blob/main/src/content/docs/api/OAuth.mdx#registering-an-app) explains the registration fields.
 
 | Field | Local development value |
 | --- | --- |
@@ -43,6 +55,10 @@ In the same [API settings](https://hardcover.app/account/api), open **Developer 
 | Website URL | `http://localhost:3000` |
 | Redirect URI | `http://localhost:3000/auth/hardcover/callback` |
 | Allowed scopes | `read:me`, `read:library`, `read:library:private` |
+
+In **Scopes this app may request**, scroll inside the permissions list to check all three scopes above. The screenshot shows only the top of the list. Leave **all** and **Device Authorization Grant** unchecked.
+
+![Hardcover developer app form with the server-side web app option and localhost callback](screenshots/oauth.png)
 
 The redirect URI must match exactly. If you change the address, use your `APP_ORIGIN` followed by `/auth/hardcover/callback`. For a public deployment, register the HTTPS address as well.
 
@@ -76,7 +92,7 @@ Open [http://localhost:3000/](http://localhost:3000/) and choose **Sign in with 
 | --- | --- |
 | Missing setting | Check the spelling in `.env`. Run commands from the directory containing `package.json`. |
 | Hardcover HTTP 401 or 403 | Check the personal access token and its read permissions. Replace an expired or revoked token. |
-| Unknown username or incomplete Owned list | Check the exact username, the list name and visibility. Remove any example usernames. |
+| Username or Owned list error | Check the exact username, the list name and visibility. Remove any example usernames. |
 | Address already in use | Choose a free port, update both `PORT` and `APP_ORIGIN`, and register the new redirect URI. |
 | Sign-in fails after approval | Check the client ID, client secret, allowed scopes and exact redirect URI. Start a fresh sign-in from the library. |
 | Catalog unavailable | Run `npm run check` and read the server log. Startup requires a complete catalog. Later failed refreshes keep the last complete catalog. |

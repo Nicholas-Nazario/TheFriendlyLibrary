@@ -14,6 +14,7 @@ After editing, run `npm run check` and restart the app. Environment variables su
 | `INBOX_RETENTION_DAYS` | `90` | Set a whole number from 1 to 3650. Shortening this removes older messages on startup. Loan history stays in the ledger. |
 | `APP_ORIGIN` | `http://localhost:3000` in the template | Set the exact browser-facing origin with no trailing slash. Register the matching OAuth redirect URI. |
 | `PORT` | `3000` | Set the listening port from 1 to 65535. With a reverse proxy, this may differ from the public port. |
+| `MEMBERS_PATH` | `members.yaml` next to the app | Override with an absolute path for a mounted private roster, such as `/etc/secrets/members.yaml`. |
 | `DB_PATH` | `library.sqlite` | Use a persistent, writable location. Create the parent directory first. A new path starts a new ledger unless you move the database. |
 
 For example, a book club that meets monthly might use
